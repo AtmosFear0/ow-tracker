@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "keys": [
+    {
+      "pub_key": "<paste-base64url-ed25519-pub-key-from-ow-announcer>",
+      "label": "Verified Community"
+    }
+  ]
+}

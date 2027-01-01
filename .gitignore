@@ -1,0 +1,16 @@
+# Build outputs & binaries
+dist/
+*.exe
+*.tmp
+
+# Local runtime state, keys & exported lists (never commit)
+gui-data/
+master-data/
+tmp-*/
+*.key
+*.pem
+*.crt
+state.json
+masters.json
+servers.json
+trusted-keys.json

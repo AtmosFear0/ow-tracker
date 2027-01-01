@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OW-Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="14" cy="14" r="3" fill="currentColor"/>
+          <line x1="14" y1="3" x2="14" y2="8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="23.5" y1="19.5" x2="18.8" y2="16.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="4.5" y1="19.5" x2="9.2" y2="16.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">OW-Tracker</span>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="工作区切换">
+        <button type="button" role="tab" id="tab-browse" aria-selected="true" data-panel="panel-browse" data-i18n="tab_browse">发现服务器</button>
+        <button type="button" role="tab" id="tab-announce" aria-selected="false" data-panel="panel-announce" data-i18n="tab_announce">注册我的服</button>
+        <button type="button" role="tab" id="tab-master" aria-selected="false" data-panel="panel-master" data-i18n="tab_master">运行 Master 节点</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="langBtn" aria-label="Switch language">EN</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="切换明暗主题">◑</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ==================== 1. 发现服务器 ==================== -->
+    <section id="panel-browse" role="tabpanel" aria-labelledby="tab-browse">
+      <div class="panel-inner">
+        <div class="page-head">
+          <div>
+            <h1 data-i18n="h_browse">社区服务器目录</h1>
+            <p class="subtitle" id="syncSummary" data-i18n="sub_browse">通过多备选 Master、PEX 互传与 BEP-5 DHT 兜底发现存活服务器，并支持一键导出至启动器。</p>
+          </div>
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="syncBtn" data-i18n="btn_sync">刷新列表</button>
+            <button type="button" class="btn" id="dhtRescueBtn" data-i18n="btn_dht">DHT 救援</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="serverSearch" class="sr-only">搜索服务器</label>
+            <input type="search" id="serverSearch" placeholder="按名称、地址、地区或标签筛选..." data-i18n-ph="ph_search">
+            <label for="regionFilter" class="sr-only">地区筛选</label>
+            <select id="regionFilter">
+              <option value="" data-i18n="opt_all_regions">全部地区</option>
+              <option value="ap-east">ap-east</option>
+              <option value="ap-southeast">ap-southeast</option>
+              <option value="na-west">na-west</option>
+              <option value="na-east">na-east</option>
+              <option value="eu-central">eu-central</option>
+              <option value="global">global</option>
+            </select>
+            <label class="toggle-inline">
+              <input type="checkbox" id="verifiedOnlyChk">
+              <span data-i18n="chk_verified">仅认证服</span>
+            </label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="directProbeChk" checked>
+              <span data-i18n="chk_probe">本机测速</span>
+            </label>
+          </div>
+
+          <div class="export-group">
+            <label for="exportPath" class="sr-only">导出路径</label>
+            <input type="text" id="exportPath" placeholder="servers.json 导出路径" data-i18n-ph="ph_export">
+            <button type="button" class="btn" id="exportBtn" data-i18n="btn_export">导出 servers.json</button>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="serversCaption" class="table-wrapper">
+          <table class="data-table" id="serversTable">
+            <caption id="serversCaption" class="sr-only">已发现的 OpenWatch 服务器列表</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="col_name">服务器名称</th>
+                <th scope="col" data-i18n="col_addr">连接地址</th>
+                <th scope="col" data-i18n="col_region">地区</th>
+                <th scope="col" data-i18n="col_players">在线人数</th>
+                <th scope="col" data-i18n="col_rtt">本机延迟</th>
+                <th scope="col" data-i18n="col_version">版本</th>
+                <th scope="col" data-i18n="col_source">源码公示</th>
+              </tr>
+            </thead>
+            <tbody id="serversBody">
+              <tr><td colspan="7" class="empty-cell" data-i18n="empty_servers">暂无服务器，请添加 Master 节点并点击「刷新列表」或「DHT 救援」。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="sub-section" aria-labelledby="h-masters">
+          <div class="section-head">
+            <div>
+              <h2 id="h-masters" data-i18n="h_masters">Master 备选节点池（masters.json）</h2>
+              <p class="muted" id="dhtHashLine">BEP-5 DHT Rendezvous: <code id="dhtHashCode">-</code></p>
+            </div>
+            <form id="addMasterForm" class="inline-form">
+              <label for="newMasterUrl" class="sr-only">新增 Master 地址</label>
+              <input type="url" id="newMasterUrl" required placeholder="https://master.example.org" data-i18n-ph="ph_add_master">
+              <label class="toggle-inline">
+                <input type="checkbox" id="syncAllowPrivateChk">
+                <span data-i18n="chk_private">允许内网</span>
+              </label>
+              <button type="submit" class="btn" data-i18n="btn_add_master">添加节点</button>
+            </form>
+          </div>
+          <div id="mastersList" class="masters-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 注册我的游戏服 ==================== -->
+    <section id="panel-announce" role="tabpanel" aria-labelledby="tab-announce" hidden="until-found">
+      <div class="panel-inner">
+        <div class="page-head">
+          <div>
+            <h1 data-i18n="h_announce">注册我的 OpenWatch 服务端</h1>
+            <p class="subtitle" data-i18n="sub_announce">零侵入外置伴生注册：定期向多个 Master 发送 Ed25519 签名心跳，停止时自动发送下线通知。</p>
+          </div>
+          <div class="status-text" id="annStatusText">未运行</div>
+        </div>
+
+        <div class="identity-strip">
+          <div>
+            <span class="meta-label" data-i18n="lbl_server_id">服务器身份 ID</span>
+            <code id="annServerId">-</code>
+          </div>
+          <div class="identity-key">
+            <span class="meta-label" data-i18n="lbl_server_pub">Ed25519 公钥（提交给社区 Master 获取认证徽章）</span>
+            <div class="copy-line">
+              <code id="annPubKey">-</code>
+              <button type="button" class="btn btn-sm" id="copyAnnKeyBtn" data-i18n="btn_copy">复制</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="announceForm" class="form-grid">
+          <div class="field span-2">
+            <label for="annMasters" data-i18n="f_masters">Master Server 地址列表（逗号分隔多个备选地址）</label>
+            <input type="text" id="annMasters" required placeholder="https://master1.example.org, https://master2.example.org">
+          </div>
+          <div class="field">
+            <label for="annName" data-i18n="f_name">服务器展示名称</label>
+            <input type="text" id="annName" required maxlength="64" placeholder="例如：国服怀旧 6v6 社区服">
+          </div>
+          <div class="field">
+            <label for="annRegion" data-i18n="f_region">地区代码</label>
+            <input type="text" id="annRegion" value="ap-east" placeholder="ap-east / na-west / eu-central">
+          </div>
+          <div class="field span-2">
+            <label for="annSourceUrl" data-i18n="f_source">对应源码公示地址（--source-url，必填）</label>
+            <input type="url" id="annSourceUrl" required placeholder="https://github.com/yourname/openwatch-source">
+          </div>
+          <div class="field">
+            <label for="annAddress" data-i18n="f_address">公网地址（留空则自动通过 /v1/myip 获取）</label>
+            <input type="text" id="annAddress" placeholder="play.example.org:13726 或留空">
+          </div>
+          <div class="field">
+            <label for="annTags" data-i18n="f_tags">标签（逗号分隔，小写英文/数字）</label>
+            <input type="text" id="annTags" placeholder="6v6, casual, zh-cn">
+          </div>
+          <div class="field span-2">
+            <label for="annDesc" data-i18n="f_desc">服务器简介（可选，最多 160 字）</label>
+            <input type="text" id="annDesc" maxlength="160" placeholder="全英雄轮换、无修改规则...">
+          </div>
+          <div class="field">
+            <label for="annSignOnPort" data-i18n="f_signon">登录端口（TCP）</label>
+            <input type="number" id="annSignOnPort" value="13726" min="1" max="65535">
+          </div>
+          <div class="field">
+            <label for="annLobbyPort" data-i18n="f_lobby">大厅端口（TCP）</label>
+            <input type="number" id="annLobbyPort" value="13724" min="1" max="65535">
+          </div>
+          <div class="field">
+            <label for="annMaxPlayers" data-i18n="f_maxp">最大人数提示（0=不限）</label>
+            <input type="number" id="annMaxPlayers" value="60" min="0" max="4096">
+          </div>
+          <div class="field">
+            <label for="annIntegrity" data-i18n="f_integrity">完整性策略提示</label>
+            <select id="annIntegrity">
+              <option value="enforce">enforce</option>
+              <option value="log">log</option>
+              <option value="off">off</option>
+            </select>
+          </div>
+          <div class="field span-2 checks-row">
+            <label class="toggle-inline"><input type="checkbox" id="annLocalCheck" checked><span data-i18n="f_local_chk">注册前先探测本机 OpenWatch 存活</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="annAllowPrivate"><span data-i18n="chk_private">允许内网地址（本机联调）</span></label>
+          </div>
+          <div class="field span-2 form-actions">
+            <button type="submit" class="btn btn-primary" id="annStartBtn" data-i18n="btn_ann_start">开始注册并保持心跳</button>
+            <button type="button" class="btn btn-danger" id="annStopBtn" disabled data-i18n="btn_ann_stop">停止并下线（Withdraw）</button>
+          </div>
+        </form>
+
+        <section class="sub-section" aria-labelledby="h-ann-log">
+          <h2 id="h-ann-log" data-i18n="h_ann_log">注册心跳日志</h2>
+          <pre class="log-box" id="annLogBox">等待启动...</pre>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 运行 Master 节点 ==================== -->
+    <section id="panel-master" role="tabpanel" aria-labelledby="tab-master" hidden="until-found">
+      <div class="panel-inner">
+        <div class="page-head">
+          <div>
+            <h1 data-i18n="h_master">内置 Master Server 节点</h1>
+            <p class="subtitle" data-i18n="sub_master">一键启动对等 Master 节点，支持主动回拨验活、Gossip 邻居同步与 BEP-5 DHT 兜底宣告。</p>
+          </div>
+          <div class="status-text" id="mstStatusText">未运行</div>
+        </div>
+
+        <div class="identity-strip">
+          <div>
+            <span class="meta-label" data-i18n="lbl_master_id">Master ID</span>
+            <code id="mstId">-</code>
+          </div>
+          <div>
+            <span class="meta-label" data-i18n="lbl_master_stats">已验活服 / 健康邻居</span>
+            <strong id="mstStats" class="nums">0 / 0</strong>
+          </div>
+          <div class="identity-key">
+            <span class="meta-label" data-i18n="lbl_master_pub">Master Ed25519 公钥</span>
+            <div class="copy-line">
+              <code id="mstPubKey">-</code>
+              <button type="button" class="btn btn-sm" id="copyMstKeyBtn" data-i18n="btn_copy">复制</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="masterForm" class="form-grid">
+          <div class="field">
+            <label for="mstListen" data-i18n="m_listen">本地监听地址</label>
+            <input type="text" id="mstListen" value="127.0.0.1:13739" required>
+          </div>
+          <div class="field">
+            <label for="mstPublicUrls" data-i18n="m_public">对外公开地址（逗号分隔 HTTPS URL）</label>
+            <input type="text" id="mstPublicUrls" placeholder="https://master.example.org（内网模式可留空）">
+          </div>
+          <div class="field">
+            <label for="mstName" data-i18n="m_name">节点名称</label>
+            <input type="text" id="mstName" value="Local OpenWatch Master" required>
+          </div>
+          <div class="field">
+            <label for="mstRegion" data-i18n="f_region">地区代码</label>
+            <input type="text" id="mstRegion" value="ap-east">
+          </div>
+          <div class="field span-2">
+            <label for="mstSeeds" data-i18n="m_seeds">种子邻居 Master（用于加入 Gossip 网格，逗号分隔）</label>
+            <input type="text" id="mstSeeds" placeholder="https://seed-master.example.org">
+          </div>
+          <div class="field">
+            <label for="mstDhtHttp" data-i18n="m_dht_http">DHT 只读发现端口（TCP）</label>
+            <input type="number" id="mstDhtHttp" value="13740" min="1" max="65535">
+          </div>
+          <div class="field">
+            <label for="mstDhtUdp" data-i18n="m_dht_udp">DHT 节点端口（UDP）</label>
+            <input type="number" id="mstDhtUdp" value="13741" min="1" max="65535">
+          </div>
+          <div class="field span-2">
+            <label for="mstTrustedKeys" data-i18n="m_trusted">社区认证公钥文件路径（trusted-keys.json，可选）</label>
+            <input type="text" id="mstTrustedKeys" placeholder="可选，留空则不启用认证徽章白名单">
+          </div>
+          <div class="field span-2 checks-row">
+            <label class="toggle-inline"><input type="checkbox" id="mstDhtEnable"><span data-i18n="m_dht_en">开启 BEP-5 Mainline DHT 宣告与只读发现端口</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="mstAllowPrivate"><span data-i18n="chk_private">允许内网地址（本机联调）</span></label>
+          </div>
+          <div class="field span-2 form-actions">
+            <button type="submit" class="btn btn-primary" id="mstStartBtn" data-i18n="btn_mst_start">启动 Master 节点</button>
+            <button type="button" class="btn btn-danger" id="mstStopBtn" disabled data-i18n="btn_mst_stop">停止节点</button>
+          </div>
+        </form>
+
+        <section class="sub-section" aria-labelledby="h-mst-log">
+          <h2 id="h-mst-log" data-i18n="h_mst_log">Master 运行日志</h2>
+          <pre class="log-box" id="mstLogBox">等待启动...</pre>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

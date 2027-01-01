@@ -1,0 +1,31 @@
+[Unit]
+Description=OpenWatch Decentralized Master Server (ow-master)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=owmaster
+Group=owmaster
+WorkingDirectory=/var/lib/ow-master
+ExecStart=/usr/local/bin/ow-master \
+  --listen 127.0.0.1:13739 \
+  --public-urls https://master.example.org \
+  --name "OpenWatch Community Master" \
+  --region ap-east \
+  --data-dir /var/lib/ow-master \
+  --trusted-keys /etc/ow-master/trusted-keys.json \
+  --seeds https://seed-master.example.org \
+  --dht-enable \
+  --dht-http-listen :13740 \
+  --dht-announce-port 13740 \
+  --dht-udp-bind :13741
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ow-master
+
+[Install]
+WantedBy=multi-user.target

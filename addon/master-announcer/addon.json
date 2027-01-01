@@ -1,0 +1,13 @@
+{
+  "name": "master-announcer",
+  "description": "Announce this OpenWatch server to decentralized Master Servers (Multi-Tracker + PEX)",
+  "command": "ow-announcer.exe",
+  "args": [
+    "--masters", "https://master1.example.org,https://master2.example.org",
+    "--name", "My OpenWatch Community Server",
+    "--region", "ap-east",
+    "--source-url", "https://example.org/openwatch-source",
+    "--identity", "tracker_identity.key"
+  ],
+  "admin": false
+}
