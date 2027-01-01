@@ -41,7 +41,8 @@ Full protocol specification: [docs/RFC-0001.md](docs/RFC-0001.md)
 | **`ow-master`** | Master Server node | Serves `/v1/*` API, built-in status page `/`, Master-to-Master Gossip, active OpenWatch probing, `trusted-keys.json` badges, and optional BEP-5 DHT announce + read-only discovery port |
 | **`ow-announcer`** | External server registrar | Companion/Add-on for unmodified OpenWatch servers; auto-detects public IP via `/v1/myip`, sends multi-tracker heartbeats, and sends signed `withdraw` tombstones on stop |
 | **`ow-sync`** | Player CLI sync tool | Maintains `masters.json`, runs Multi-Tracker + PEX + BEP-5 DHT rescue, directly probes local RTT/players, and exports native `OpenWatchLauncher.exe` `servers.json` (v1) |
-| **`ow-gui`** | Embedded desktop Web GUI | Single-binary local Web UI (`127.0.0.1:13750`, EN/ZH, Light/Dark) to browse & export servers, announce your own game server, or run an embedded Master node |
+| **`ow-browser`** | **Player-only Server Browser GUI** | Lightweight, distraction-free bilingual (EN / ZH) GUI (`127.0.0.1:13752`) built specifically for players: fetch live servers from Tracker/PEX/DHT, check local ping, and save or directly download `servers.json` next to `OpenWatchLauncher.exe` |
+| **`ow-gui`** | Full desktop Web GUI | All-in-one bilingual (EN / ZH) GUI (`127.0.0.1:13750`) for operators & power users: browse & export servers, announce your own game server, or run an embedded Master node |
 
 ### External Resources Required (Not Included)
 
@@ -59,7 +60,7 @@ Full protocol specification: [docs/RFC-0001.md](docs/RFC-0001.md)
 
 ```bash
 # Linux / macOS
-for b in ow-master ow-announcer ow-sync ow-gui; do
+for b in ow-master ow-announcer ow-sync ow-gui ow-browser; do
   CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "dist/$b" "./cmd/$b"
 done
 ```
@@ -87,8 +88,12 @@ done
   ```
 
 #### Scenario 3: Player Discovery & Exporting to `OpenWatchLauncher.exe`
-- **Desktop GUI**: Run `Start-OW-Tracker-GUI.cmd` → add a Master URL (or click **DHT Rescue**) → click **Refresh List** → click **Export servers.json** directly into your launcher folder.
-- **CLI**:
+- **Player-Only Server Browser (`ow-browser`, Recommended for Players)**:
+  1. Double-click `Start-Server-Browser.cmd` (or run `ow-browser.exe` / `./ow-browser`) — opens a clean bilingual player UI with zero server-hosting clutter.
+  2. Add at least 1 community Tracker URL at the bottom (or click **DHT Rescue** to find live nodes via BitTorrent Mainline DHT automatically).
+  3. Click **Refresh Server List** to view live servers, players, and real local ping.
+  4. Click **Save servers.json** (or **Download**) and place `servers.json` in the **same folder as `OpenWatchLauncher.exe`**, then click **Refresh** inside `OpenWatchLauncher.exe` to join any server.
+- **CLI (`ow-sync`)**:
   ```powershell
   .\ow-sync.exe --seeds "https://master1.example.org,https://master2.example.org" --out "C:\OpenWatch\build\servers.json"
   # Continuous 60s background sync
@@ -163,7 +168,8 @@ done
 | **`ow-master`** | Master Server 节点 | 提供 `/v1/*` 协议 API、状态页 `/`、Master 间 Gossip、主动回拨验活、社区认证白名单与可选 BEP-5 DHT 宣告 |
 | **`ow-announcer`** | 游戏服外置注册器 | 零侵入伴生工具（支持独立运行、OpenWatch Add-on 或 `OpenWatch-Console` 托管），自动探测公网 IP、多主服心跳与退出自动下线（`withdraw`） |
 | **`ow-sync`** | 玩家端命令行同步器 | 维护 `masters.json`、Multi-Tracker + PEX + BEP-5 DHT 救援、本机直连测速，导出 `OpenWatchLauncher.exe` 原生 `servers.json` |
-| **`ow-gui`** | 简易桌面 Web GUI | 单文件内嵌界面（`127.0.0.1:13750`，中英双语 + 明暗主题），一站式完成找服导出、注册我的游戏服、运行内置 Master 节点 |
+| **`ow-browser`** | **玩家专用服务器浏览器 GUI** | 专为普通玩家打造的极简中英双语图形工具（`127.0.0.1:13752`），无任何开服运维干扰：拉取 Tracker / PEX / DHT 服务器列表、测本机延迟、一键保存或直接下载 `servers.json` 放到 `OpenWatchLauncher.exe` 同目录即可游玩 |
+| **`ow-gui`** | 全功能桌面 Web GUI | 面向服主与进阶用户的三合一双语界面（`127.0.0.1:13750`）：找服导出 + 注册我的游戏服 + 运行内置 Master 节点 |
 
 ### 所需外部资源（本仓库不包含）
 
@@ -195,7 +201,11 @@ done
   ```
 
 #### 场景 3：玩家找服并导出给 `OpenWatchLauncher.exe`
-- **桌面 GUI（推荐）**：双击 `Start-OW-Tracker-GUI.cmd` → 添加至少 1 个 Master（或点 **「DHT 救援」**）→ 点击 **「刷新列表」** → 点击 **「导出 servers.json」** 写入启动器同级目录。
+- **玩家专用极简图形工具（`ow-browser`，最推荐普通玩家）**：
+  1. 双击 `Start-Server-Browser.cmd`（或直接运行 `ow-browser.exe` / `./ow-browser`），界面清爽无开服配置干扰，内置中英双语三步指引；
+  2. 在页面下方添加至少 1 个社区 Tracker 节点地址（若没有地址，直接点右上角 **「DHT 救援」** 自动从公网搜索）；
+  3. 点击 **「刷新服务器列表」** 查看在线人数与本机真实延迟（点击任意地址可直接复制）；
+  4. 点击 **「保存 servers.json」** 或 **「直接下载」**，**把 `servers.json` 放到 `OpenWatchLauncher.exe` 同级目录下**，打开启动器点 **Refresh** 即可直接看到并加入全部在线服务器。
 - **命令行 `ow-sync`**：
   ```powershell
   .\ow-sync.exe --seeds "https://master1.example.org,https://master2.example.org" --out "C:\OpenWatch\build\servers.json"

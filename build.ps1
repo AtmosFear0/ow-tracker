@@ -33,7 +33,7 @@ Write-Host "Using Go: $goExe"
 & $goExe version
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-$bins = @("ow-master", "ow-announcer", "ow-sync", "ow-gui")
+$bins = @("ow-master", "ow-announcer", "ow-sync", "ow-gui", "ow-browser")
 
 $env:CGO_ENABLED = "0"
 $env:GOOS = "windows"

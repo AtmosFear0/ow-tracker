@@ -5,6 +5,7 @@ dist/
 
 # Local runtime state, keys & exported lists (never commit)
 gui-data/
+browser-data/
 master-data/
 tmp-*/
 *.key

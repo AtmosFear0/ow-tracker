@@ -67,6 +67,15 @@ const I18N = {
     remove: "移除",
     source_link: "查看源码",
     copied: "已复制到剪贴板",
+    toast_export_ok: "已导出 {count} 台服务器至 {path}，放到 OpenWatchLauncher.exe 同目录点 Refresh 即可。",
+    toast_export_err: "导出失败",
+    toast_master_added: "Master 节点已添加",
+    toast_master_add_err: "添加失败",
+    toast_ann_started: "已启动游戏服注册心跳",
+    toast_ann_stopped: "已发送下线通知（Withdraw）并停止注册",
+    toast_mst_started: "Master 节点已启动",
+    toast_mst_stopped: "Master 节点已停止",
+    toast_start_err: "启动失败",
   },
   en: {
     tab_browse: "Discover",
@@ -136,6 +145,15 @@ const I18N = {
     remove: "Remove",
     source_link: "Source",
     copied: "Copied to clipboard",
+    toast_export_ok: "Exported {count} server(s) to {path}. Place next to OpenWatchLauncher.exe and click Refresh.",
+    toast_export_err: "Export failed",
+    toast_master_added: "Master node added",
+    toast_master_add_err: "Failed to add node",
+    toast_ann_started: "Server announcer started",
+    toast_ann_stopped: "Signed withdraw sent and announcer stopped",
+    toast_mst_started: "Master node started",
+    toast_mst_stopped: "Master node stopped",
+    toast_start_err: "Failed to start",
   },
 };
 
@@ -482,7 +500,7 @@ async function runSync(forceDHT) {
       renderServers();
       renderMasters();
       renderRuntimeStatus();
-      toast(r.summary || "Sync complete", "ok");
+      toast($("syncSummary").textContent, "ok");
     } else {
       toast(r.error || "Sync failed", "err");
     }
@@ -499,8 +517,8 @@ $("verifiedOnlyChk").addEventListener("change", renderServers);
 
 $("exportBtn").addEventListener("click", async () => {
   const r = await apiPost("/api/export", { path: $("exportPath").value });
-  if (r.ok) toast(`已导出 ${r.count} 台服务器至 ${r.path}`, "ok");
-  else toast(r.error || "导出失败", "err");
+  if (r.ok) toast(t("toast_export_ok").replace("{count}", r.count).replace("{path}", r.path), "ok");
+  else toast(r.error || t("toast_export_err"), "err");
 });
 
 $("addMasterForm").addEventListener("submit", async (e) => {
@@ -514,9 +532,9 @@ $("addMasterForm").addEventListener("submit", async (e) => {
     $("newMasterUrl").value = "";
     state.masters = r.masters || [];
     renderMasters();
-    toast("Master 节点已添加", "ok");
+    toast(t("toast_master_added"), "ok");
   } else {
-    toast(r.error || "添加失败", "err");
+    toast(r.error || t("toast_master_add_err"), "err");
   }
 });
 
@@ -542,17 +560,17 @@ $("announceForm").addEventListener("submit", async (e) => {
     allow_private: $("annAllowPrivate").checked,
   });
   if (r.ok) {
-    toast("已启动游戏服注册心跳", "ok");
+    toast(t("toast_ann_started"), "ok");
     await refreshState();
   } else {
-    toast(r.error || "启动失败", "err");
+    toast(r.error || t("toast_start_err"), "err");
   }
 });
 
 $("annStopBtn").addEventListener("click", async () => {
   const r = await apiPost("/api/announcer/stop", {});
   if (r.ok) {
-    toast("已发送下线通知并停止注册", "ok");
+    toast(t("toast_ann_stopped"), "ok");
     await refreshState();
   }
 });
@@ -572,17 +590,17 @@ $("masterForm").addEventListener("submit", async (e) => {
     allow_private: $("mstAllowPrivate").checked,
   });
   if (r.ok) {
-    toast("Master 节点已启动", "ok");
+    toast(t("toast_mst_started"), "ok");
     await refreshState();
   } else {
-    toast(r.error || "启动 Master 失败", "err");
+    toast(r.error || t("toast_start_err"), "err");
   }
 });
 
 $("mstStopBtn").addEventListener("click", async () => {
   const r = await apiPost("/api/master/stop", {});
   if (r.ok) {
-    toast("Master 节点已停止", "ok");
+    toast(t("toast_mst_stopped"), "ok");
     await refreshState();
   }
 });

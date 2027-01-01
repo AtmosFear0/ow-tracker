@@ -563,11 +563,11 @@ var homeTmpl = template.Must(template.New("home").Parse(`<!doctype html>
     BEP-5 DHT Rendezvous: <code>{{.DHTInfoHash}}</code>
   </div>
   <div class="cards">
-    <div class="card"><div class="k">已验活在线服务器</div><div class="v">{{.VerifiedServers}}</div></div>
-    <div class="card"><div class="k">健康邻居 Master (PEX)</div><div class="v">{{.HealthyPeers}}</div></div>
+    <div class="card"><div class="k">Verified Online Servers / 已验活在线服务器</div><div class="v">{{.VerifiedServers}}</div></div>
+    <div class="card"><div class="k">Healthy Peer Masters (PEX) / 健康邻居 Master</div><div class="v">{{.HealthyPeers}}</div></div>
   </div>
   <table>
-    <thead><tr><th>服务器名称</th><th>连接地址</th><th>地区</th><th>人数</th><th>版本</th><th>源码公示</th></tr></thead>
+    <thead><tr><th>Server Name / 服务器名称</th><th>Address / 连接地址</th><th>Region / 地区</th><th>Players / 人数</th><th>Version / 版本</th><th>Source / 源码公示</th></tr></thead>
     <tbody>
     {{range .Rows}}
       <tr>
@@ -579,12 +579,12 @@ var homeTmpl = template.Must(template.New("home").Parse(`<!doctype html>
         <td><a href="{{.SourceURL}}" target="_blank" rel="noopener noreferrer">Source</a></td>
       </tr>
     {{else}}
-      <tr><td colspan="6" style="text-align:center;color:#7e8fa8;padding:24px;">当前暂无已验活的在线游戏服务器</td></tr>
+      <tr><td colspan="6" style="text-align:center;color:#7e8fa8;padding:24px;">No verified live servers yet / 当前暂无已验活的在线游戏服务器</td></tr>
     {{end}}
     </tbody>
   </table>
   <div class="links">
-    JSON API: <a href="/v1/info">/v1/info</a> · <a href="/v1/servers?include_masters=1">/v1/servers</a> · <a href="/v1/servers?format=openwatch">servers.json (OpenWatch 原生格式)</a> · <a href="/v1/peers">/v1/peers</a>
+    JSON API: <a href="/v1/info">/v1/info</a> · <a href="/v1/servers?include_masters=1">/v1/servers</a> · <a href="/v1/servers?format=openwatch">servers.json (OpenWatch Native / 原生格式)</a> · <a href="/v1/peers">/v1/peers</a>
   </div>
 </div>
 </body>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OW-Tracker Server Browser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="14" cy="14" r="3" fill="currentColor"/>
+          <line x1="14" y1="3" x2="14" y2="8.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="23.5" y1="19.5" x2="18.8" y2="16.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="4.5" y1="19.5" x2="9.2" y2="16.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name" data-i18n="brand">OW-Tracker 服务器浏览器</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="langBtn" aria-label="Switch language">EN</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">◑</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 data-i18n="h_title">在线社区服务器列表</h1>
+        <p class="subtitle" id="syncSummary" data-i18n="sub_default">获取 Tracker 列表中的存活服务器，一键导出 servers.json 放入 OpenWatchLauncher.exe 同目录即可游玩。</p>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="syncBtn" data-i18n="btn_sync">刷新服务器列表</button>
+        <button type="button" class="btn" id="dhtBtn" data-i18n="btn_dht">DHT 救援</button>
+      </div>
+    </div>
+
+    <!-- 简明三步使用说明（中英双语） -->
+    <section class="guide-strip" aria-labelledby="h-guide">
+      <h2 id="h-guide" data-i18n="guide_title">快速使用说明</h2>
+      <ol class="guide-steps">
+        <li data-i18n="guide_step1">在下方添加至少 1 个社区 Tracker 节点地址（若没有地址，可直接点击右上角「DHT 救援」从公网发现）。</li>
+        <li data-i18n="guide_step2">点击「刷新服务器列表」自动拉取最新服务器并测试本机真实延迟（点击任意地址可直接复制）。</li>
+        <li data-i18n="guide_step3">点击「保存 servers.json」或「直接下载」，将生成的 servers.json 放到 OpenWatchLauncher.exe 同级目录下，打开启动器点 Refresh 即可显示全部服务器。</li>
+      </ol>
+    </section>
+
+    <!-- 筛选与导出栏 -->
+    <section class="toolbar" aria-label="筛选与导出" data-i18n-aria="lbl_toolbar">
+      <div class="toolbar-group">
+        <label for="serverSearch" class="sr-only" data-i18n="lbl_search">搜索服务器</label>
+        <input type="search" id="serverSearch" placeholder="按名称、地址、地区或标签筛选..." data-i18n-ph="ph_search">
+        <label for="regionFilter" class="sr-only" data-i18n="lbl_region">按地区筛选</label>
+        <select id="regionFilter">
+          <option value="" data-i18n="opt_all_regions">全部地区</option>
+          <option value="ap-east">ap-east</option>
+          <option value="ap-southeast">ap-southeast</option>
+          <option value="na-west">na-west</option>
+          <option value="na-east">na-east</option>
+          <option value="eu-central">eu-central</option>
+          <option value="global">global</option>
+        </select>
+        <label class="toggle-inline">
+          <input type="checkbox" id="verifiedOnlyChk">
+          <span data-i18n="chk_verified">仅认证服</span>
+        </label>
+        <label class="toggle-inline">
+          <input type="checkbox" id="directProbeChk" checked>
+          <span data-i18n="chk_probe">本机测速</span>
+        </label>
+      </div>
+
+      <div class="export-group">
+        <label for="exportPath" class="sr-only" data-i18n="lbl_export">导出路径</label>
+        <input type="text" id="exportPath" placeholder="OpenWatchLauncher.exe 同目录下的 servers.json 路径" data-i18n-ph="ph_export">
+        <button type="button" class="btn btn-primary" id="exportBtn" data-i18n="btn_export">保存 servers.json</button>
+        <a class="btn" id="downloadBtn" href="/api/download-servers-json" download="servers.json" data-i18n="btn_download">直接下载</a>
+      </div>
+    </section>
+
+    <!-- 服务器表格 -->
+    <div tabindex="0" role="region" aria-labelledby="serversCaption" class="table-wrapper">
+      <table class="data-table" id="serversTable">
+        <caption id="serversCaption" class="sr-only" data-i18n="caption_servers">已发现的 OpenWatch 服务器列表</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="col_name">服务器名称</th>
+            <th scope="col" data-i18n="col_addr">连接地址</th>
+            <th scope="col" data-i18n="col_region">地区</th>
+            <th scope="col" data-i18n="col_players">在线人数</th>
+            <th scope="col" data-i18n="col_rtt">本机延迟</th>
+            <th scope="col" data-i18n="col_version">版本</th>
+            <th scope="col" data-i18n="col_source">源码公示</th>
+          </tr>
+        </thead>
+        <tbody id="serversBody">
+          <tr><td colspan="7" class="empty-cell" data-i18n="empty_servers">暂无服务器，请先在下方添加 Tracker 节点并点击「刷新服务器列表」或「DHT 救援」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tracker 节点池 -->
+    <section class="masters-section" aria-labelledby="h-masters">
+      <div class="section-head">
+        <div>
+          <h2 id="h-masters" data-i18n="h_masters">我的 Tracker 备选节点（masters.json）</h2>
+          <p class="muted"><span data-i18n="dht_prefix">只要列表中有 1 个节点存活即可自动发现更多节点 · BEP-5 DHT:</span> <code id="dhtHashCode">-</code></p>
+        </div>
+        <form id="addMasterForm" class="inline-form">
+          <label for="newMasterUrl" class="sr-only" data-i18n="lbl_add_master">添加 Tracker 地址</label>
+          <input type="url" id="newMasterUrl" required placeholder="https://tracker.example.org" data-i18n-ph="ph_add_master">
+          <label class="toggle-inline">
+            <input type="checkbox" id="allowPrivateChk">
+            <span data-i18n="chk_private">允许局域网</span>
+          </label>
+          <button type="submit" class="btn" data-i18n="btn_add_master">添加节点</button>
+        </form>
+      </div>
+      <div id="mastersList" class="masters-list"></div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
